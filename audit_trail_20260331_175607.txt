@@ -1,0 +1,93 @@
+1. Project Overview
+===================
+Project: test brd
+Client: 
+
+2. Requirements Traceability
+============================
+{
+  "total_functional": 9,
+  "total_non_functional": 7,
+  "total_constraints": 0,
+  "total_integrations": 0,
+  "total_gaps_risks": 7,
+  "llm_calls": [
+    {
+      "label": "Project Meta",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "success": true,
+      "input_tokens": 340,
+      "output_tokens": 162
+    },
+    {
+      "label": "Functional Requirements",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "success": true,
+      "input_tokens": 526,
+      "output_tokens": 444
+    },
+    {
+      "label": "Non-Functional Requirements",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "success": true,
+      "input_tokens": 974,
+      "output_tokens": 297
+    },
+    {
+      "label": "Constraints and Integrations",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "success": true,
+      "input_tokens": 1281,
+      "output_tokens": 291
+    },
+    {
+      "label": "Gaps and Risks",
+      "model": "nvidia/nemotron-3-super-120b-a12b",
+      "success": true,
+      "input_tokens": 1576,
+      "output_tokens": 679
+    }
+  ]
+}
+
+3. Architecture Decisions
+=========================
+{
+  "total_components": 4,
+  "total_adr": 0,
+  "llm_calls": [
+    {
+      "pass": 1,
+      "success": true,
+      "model": "nvidia/nemotron-3-super-120b-a12b"
+    }
+  ]
+}
+
+4. Implementation Summary
+=========================
+{}
+
+5. Code Review Results
+======================
+
+
+6. Test Coverage
+================
+To be added
+
+7. Deployment Configuration
+===========================
+To be added
+
+8. Security Assessment
+======================
+To be added
+
+9. Performance Metrics
+======================
+To be added
+
+10. Sign-offs
+=============
+To be added

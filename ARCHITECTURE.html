@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aakaar — Architecture</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh}
+
+    /* ── header ── */
+    .header{background:#161b22;border-bottom:1px solid #30363d;padding:18px 32px;display:flex;align-items:center;gap:20px;position:sticky;top:0;z-index:100}
+    .logo{font-size:1.4rem;font-weight:700;color:#58a6ff;white-space:nowrap}
+    .tagline{color:#8b949e;font-size:0.8rem}
+
+    /* ── tab bar ── */
+    .tabbar{background:#161b22;border-bottom:1px solid #21262d;padding:0 32px;display:flex;gap:4px;overflow-x:auto;position:sticky;top:65px;z-index:99}
+    .tab{padding:10px 16px;cursor:pointer;border-bottom:2px solid transparent;font-size:0.8rem;font-weight:500;color:#8b949e;white-space:nowrap;transition:all .15s;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:6px}
+    .tab:hover{color:#e6edf3;background:#21262d}
+    .tab.active{color:#58a6ff;border-bottom-color:#58a6ff;background:#0d1117}
+    .tab .badge{background:#21262d;color:#8b949e;font-size:0.65rem;padding:1px 6px;border-radius:10px}
+    .tab.active .badge{background:#1f3d5c;color:#58a6ff}
+
+    /* ── content ── */
+    .pane{display:none;padding:32px}
+    .pane.active{display:block}
+
+    /* ── section header ── */
+    .sec-header{margin-bottom:24px}
+    .sec-title{font-size:1.15rem;font-weight:700;color:#f0f6fc;margin-bottom:4px}
+    .sec-desc{color:#8b949e;font-size:0.82rem;line-height:1.5}
+
+    /* ── connector pills ── */
+    .connectors{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+    .conn{background:#1f3d5c;border:1px solid #1f6feb;color:#79c0ff;font-size:0.72rem;padding:3px 10px;border-radius:20px;cursor:pointer;transition:all .15s}
+    .conn:hover{background:#1f6feb;color:#fff}
+    .conn.out{background:#2b1a3d;border-color:#8957e5;color:#d2a8ff}
+    .conn.out:hover{background:#8957e5;color:#fff}
+
+    /* ── diagram box ── */
+    .dbox{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:28px 20px;overflow-x:auto}
+    .mermaid{display:flex;justify-content:center}
+
+    /* ── legend ── */
+    .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+    .leg{display:flex;align-items:center;gap:6px;font-size:0.75rem;color:#8b949e}
+    .leg-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+    /* ── flow breadcrumb ── */
+    .flow{display:flex;align-items:center;flex-wrap:wrap;gap:0;margin-bottom:24px;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:10px 16px;font-size:0.78rem}
+    .flow-step{color:#8b949e;white-space:nowrap}
+    .flow-step.here{color:#58a6ff;font-weight:600}
+    .flow-arrow{color:#484f58;margin:0 6px}
+
+    /* ── grid layout for small diagrams ── */
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="logo">Aakaar Architecture</div>
+    <div class="tagline">Autonomous SDLC · BRD → Deployed App · 13 Agents · 3 Human Gates</div>
+  </div>
+</div>
+
+<!-- ════════════════ TAB BAR ════════════════ -->
+<div class="tabbar">
+  <div class="tab active" onclick="show(0)">🗺️ Overview</div>
+  <div class="tab" onclick="show(1)">🖥️ Frontend <span class="badge">5 pages</span></div>
+  <div class="tab" onclick="show(2)">🔄 Pipeline FSM</div>
+  <div class="tab" onclick="show(3)">⚡ Intelligence <span class="badge">Agents 1–6</span></div>
+  <div class="tab" onclick="show(4)">🏗️ Execution <span class="badge">Agents 7–12</span></div>
+  <div class="tab" onclick="show(5)">🧠 Memory <span class="badge">4 tiers</span></div>
+  <div class="tab" onclick="show(6)">🤖 LLM Router <span class="badge">3 tiers</span></div>
+  <div class="tab" onclick="show(7)">🗄️ Database</div>
+  <div class="tab" onclick="show(8)">🌐 Services</div>
+  <div class="tab" onclick="show(9)">📋 Registry & Vault</div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PANE 0 — OVERVIEW
+════════════════════════════════════════════════════════════ -->
+<div class="pane active" id="p0">
+  <div class="sec-header">
+    <div class="sec-title">System Overview</div>
+    <div class="sec-desc">End-to-end flow from BRD upload to GitHub delivery. Click any tab above to explore a fragment in detail.</div>
+  </div>
+
+  <div class="dbox">
+    <div class="mermaid">
+flowchart TD
+    USER(["👤 User"])
+    BRD["📄 BRD Upload\nPDF · DOCX · TXT · MD"]
+
+    subgraph FE["Frontend — Next.js 14"]
+        direction LR
+        FP1["index\nUpload"] --> FP2["review\nGate 1"] --> FP3["build\nGate 2"] --> FP4["delivery\nGate 3"] --> FP5["report\nAudit"]
+    end
+
+    subgraph BACKEND["Backend — FastAPI :8003"]
+        API["REST API\n/upload · /status · /gate · /start"]
+        OSM["Pipeline\nState Machine"]
+        API --> OSM
+    end
+
+    subgraph L1["Layer 1 — Intelligence"]
+        direction LR
+        A1["Agent 1\nParser"] --> A2["Agent 2\nExtractor"] --> A4["Agent 4\nSOW"] --> A45["4B·4C·4D\nStack·Research·Patterns"] --> A5["Agent 5\nArchitect"] --> A6["Agent 6\nPlanner"]
+    end
+
+    subgraph GATE1["🚧 Gate 1 — SOW Approval"]
+        G1["Human reviews\nRequirements + SOW"]
+    end
+    subgraph GATE2["🚧 Gate 2 — Architecture Approval"]
+        G2["Human reviews\nHLD + LLD + ADRs"]
+    end
+    subgraph GATE3["🚧 Gate 3 — Delivery Approval"]
+        G3["Human reviews\nGenerated code + Critic report"]
+    end
+
+    subgraph L2["Layer 2 — Execution"]
+        direction LR
+        A7["DB\nAgent 7"] --> A8["Backend\nAgent 8"] --> A9["Frontend\nAgent 9"] --> A10["DevOps\nAgent 10"] --> A11["Critic\nAgent 11"] --> A12["Delivery\nAgent 12"]
+    end
+
+    subgraph L3["Layer 3 — Learning"]
+        A13["Agent 13\nPattern Librarian\n(async)"]
+    end
+
+    subgraph INFRA["Shared Infrastructure"]
+        direction LR
+        LLM["LLM Router\n3 tiers · 8 models"]
+        MEM["Memory\n4 tiers"]
+        DB[("PostgreSQL\n+ pgvector")]
+        E2B["E2B\nSandbox"]
+        GH["GitHub"]
+    end
+
+    USER --> BRD --> FE <--> BACKEND
+    BACKEND --> L1
+    L1 --> GATE1 --> L1
+    GATE1 -->|"Approved"| L1
+    L1 --> GATE2
+    GATE2 -->|"Approved"| L2
+    L2 --> GATE3
+    GATE3 -->|"Approved"| GH --> L3
+
+    L1 & L2 & L3 --> LLM
+    L1 & L2 & L3 <--> MEM
+    MEM <--> DB
+    L2 <--> E2B
+
+    style FE fill:#0a1628,stroke:#388bfd
+    style BACKEND fill:#0a1628,stroke:#388bfd
+    style L1 fill:#0d2137,stroke:#388bfd
+    style L2 fill:#1a0d2e,stroke:#bc8cff
+    style L3 fill:#0d2b1a,stroke:#3fb950
+    style INFRA fill:#1c1c1c,stroke:#484f58
+    style GATE1 fill:#2b2000,stroke:#d29922
+    style GATE2 fill:#2b2000,stroke:#d29922
+    style GATE3 fill:#2b2000,stroke:#d29922
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:#388bfd"></div>Frontend / API</div>
+    <div class="leg"><div class="leg-dot" style="background:#388bfd;opacity:.5"></div>Intelligence Layer</div>
+    <div class="leg"><div class="leg-dot" style="background:#bc8cff"></div>Execution Layer</div>
+    <div class="leg"><div class="leg-dot" style="background:#3fb950"></div>Learning Layer</div>
+    <div class="leg"><div class="leg-dot" style="background:#d29922"></div>Human Gate</div>
+    <div class="leg"><div class="leg-dot" style="background:#484f58"></div>Shared Infrastructure</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PANE 1 — FRONTEND
+════════════════════════════════════════════════════════════ -->
+<div class="pane" id="p1">
+  <div class="flow">
+    <span class="flow-step here">Frontend Pages</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step" onclick="show(2)" style="cursor:pointer;color:#58a6ff">Pipeline FSM</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step" onclick="show(3)" style="cursor:pointer;color:#58a6ff">Intelligence</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step" onclick="show(4)" style="cursor:pointer;color:#58a6ff">Execution</span>
+  </div>
+
+  <div class="sec-header">
+    <div class="sec-title">Frontend — Next.js 14 (TypeScript · Tailwind)</div>
+    <div class="sec-desc">5 pages map 1-to-1 with pipeline stages. All backend calls go through <code>lib/api.tsx</code> → <code>http://localhost:8003/api</code>. Pages poll <code>/status</code> every 3 seconds.</div>
+  </div>
+
+  <div class="connectors">
+    <span class="conn" onclick="show(2)">→ connects to Pipeline FSM</span>
+    <span class="conn" onclick="show(6)">→ LLM responses displayed here</span>
+  </div>
+
+  <div class="dbox">
+    <div class="mermaid">
+flowchart LR
+    USER(["👤 User"])
+
+    subgraph P1["/ — index.tsx"]
+        direction TB
+        I1["Upload BRD\n(PDF·DOCX·TXT·MD·XLSX)"]
+        I2["Enter project name"]
+        I3["POST /upload → startPipeline()"]
+        I4["Poll /status every 3s\n→ show progress bar"]
+        I1 --> I2 --> I3 --> I4
+    end
+
+    subgraph P2["/review.tsx — Gate 1"]
+        direction TB
+        R1["Display extracted\nRequirements (RTM)"]
+        R2["Filter: ALL / IN_SCOPE / PENDING"]
+        R3["Select/deselect requirements\nResolve ambiguous → Include/Defer"]
+        R4["POST /gate  action=approve\nwith selected req_ids"]
+        R1 --> R2 --> R3 --> R4
+    end
+
+    subgraph P3["/build.tsx — Gate 2"]
+        direction TB
+        B1["Live build log stream\n(poll /status every 3s)"]
+        B2["Show HLD · LLD · ADRs\nTech stack · System components"]
+        B3["Secrets Vault status\n(missing APP_* = hard block)"]
+        B4["POST /gate  action=approve\nor action=modify + feedback"]
+        B1 --> B2 --> B3 --> B4
+    end
+
+    subgraph P4["/delivery.tsx — Gate 3"]
+        direction TB
+        D1["Show all generated files\n(grouped by folder)"]
+        D2["File preview panel\n(syntax highlighted)"]
+        D3["Critic Agent report\n(5 checks · verdict)"]
+        D4["POST /gate  action=approve\nor action=request_changes + feedback"]
+        D1 --> D2 --> D3 --> D4
+    end
+
+    subgraph P5["/report.tsx"]
+        direction TB
+        RE1["Audit Trail PDF download"]
+        RE2["GitHub repo URL"]
+        RE3["Cost breakdown\nper agent + model"]
+        RE4["Requirements coverage\nmatrix"]
+    end
+
+    USER --> P1 -->|"Extraction done\nredirect"| P2
+    P2 -->|"Gate 1 approved\nredirect"| P3
+    P3 -->|"Build complete\nredirect"| P4
+    P4 -->|"Gate 3 approved\nredirect"| P5
+
+    style P1 fill:#0a1628,stroke:#388bfd,color:#e6edf3
+    style P2 fill:#2b2000,stroke:#d29922,color:#e6edf3
+    style P3 fill:#2b2000,stroke:#d29922,color:#e6edf3
+    style P4 fill:#2b2000,stroke:#d29922,color:#e6edf3
+    style P5 fill:#0d2b1a,stroke:#3fb950,color:#e6edf3
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PANE 2 — PIPELINE STATE MACHINE
+════════════════════════════════════════════════════════════ -->
+<div class="pane" id="p2">
+  <div class="flow">
+    <span class="flow-step" onclick="show(1)" style="cursor:pointer;color:#58a6ff">Frontend</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step here">Pipeline FSM</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step" onclick="show(3)" style="cursor:pointer;color:#58a6ff">Intelligence</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step" onclick="show(4)" style="cursor:pointer;color:#58a6ff">Execution</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step" onclick="show(8)" style="cursor:pointer;color:#58a6ff">GitHub</span>
+  </div>
+
+  <div class="sec-header">
+    <div class="sec-title">Pipeline State Machine (orchestrator.py)</div>
+    <div class="sec-desc">Central controller. Each state triggers specific agents. Human gates are blocking — no agent runs until approved. State persisted to PostgreSQL <code>projects</code> table.</div>
+  </div>
+
+  <div class="connectors">
+    <span class="conn" onclick="show(3)">→ EXTRACTING triggers Intelligence Layer</span>
+    <span class="conn" onclick="show(4)">→ BUILDING triggers Execution Layer</span>
+    <span class="conn" onclick="show(7)">→ all states persisted to DB</span>
+  </div>
+
+  <div class="dbox">
+    <div class="mermaid">
+stateDiagram-v2
+    [*] --> CREATED : POST /upload\nBRD file received
+
+    CREATED --> EXTRACTING : POST /start\nAgent 1 (Parser) + Agent 2 (Extractor) run
+
+    EXTRACTING --> GATE1_WAIT : RTM ready\nAgents 2+3 complete
+
+    state GATE1_WAIT {
+        [*] --> waiting : Human reviews RTM + SOW
+        waiting --> approved : POST /gate action=approve
+        waiting --> rejected : POST /gate action=reject
+    }
+
+    GATE1_WAIT --> REVIEWING : Gate 1 Approved\nAgents 4B + 4C + 4D run in parallel\n(Stack · Research · Patterns)
+
+    GATE1_WAIT --> EXTRACTING : Gate 1 Rejected\nRestart from Agent 2
+
+    REVIEWING --> PLANNING : Research done\nAgent 5 (Architect) + Agent 6 (Planner) run
+
+    PLANNING --> GATE2_WAIT : HLD + LLD + ADRs ready
+
+    state GATE2_WAIT {
+        [*] --> waiting2 : Human reviews Architecture
+        waiting2 --> approved2 : POST /gate action=approve\nTech stack LOCKED forever
+        waiting2 --> modified : POST /gate action=modify\nNew ADR created
+        waiting2 --> rejected2 : POST /gate action=reject
+    }
+
+    GATE2_WAIT --> BUILDING : Gate 2 Approved\nAgents 7→8→8B→9→10→11 run
+
+    GATE2_WAIT --> REVIEWING : Gate 2 Rejected
+
+    BUILDING --> BUILD_COMPLETE : All agents done\nCritic approved
+
+    BUILDING --> BUILDING : Critic REJECTED\nRe-run failing agents
+
+    BUILD_COMPLETE --> GATE3_WAIT : Code ready for review
+
+    state GATE3_WAIT {
+        [*] --> waiting3 : Human reviews generated code
+        waiting3 --> approved3 : POST /gate action=approve
+        waiting3 --> changes : POST /gate action=request_changes\nSpecific tasks re-run
+    }
+
+    GATE3_WAIT --> DEPLOYING : Gate 3 Approved\nAgent 12 (GitHub push) runs
+
+    GATE3_WAIT --> BUILDING : Changes requested
+
+    DEPLOYING --> DEPLOYED : GitHub push success\nAgent 13 triggered async
+
+    DEPLOYING --> FAILED : GitHub push failed
+    BUILDING --> FAILED : Max retries exceeded
+
+    DEPLOYED --> [*]
+    FAILED --> [*]
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PANE 3 — INTELLIGENCE LAYER
+════════════════════════════════════════════════════════════ -->
+<div class="pane" id="p3">
+  <div class="flow">
+    <span class="flow-step" onclick="show(2)" style="cursor:pointer;color:#58a6ff">Pipeline FSM</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step here">Intelligence Agents 1–6</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step" onclick="show(4)" style="cursor:pointer;color:#58a6ff">Execution Agents</span>
+  </div>
+
+  <div class="sec-header">
+    <div class="sec-title">Layer 1 — Intelligence (Agents 1–6)</div>
+    <div class="sec-desc">Converts raw BRD into approved architecture plans. Two human gates (SOW + Architecture) separate the three sub-phases.</div>
+  </div>
+
+  <div class="connectors">
+    <span class="conn" onclick="show(6)">→ all LLM calls go through LLM Router</span>
+    <span class="conn" onclick="show(5)">→ results stored in Memory System</span>
+    <span class="conn" onclick="show(9)">→ patterns written to Registry</span>
+  </div>
+
+  <div class="dbox">
+    <div class="mermaid">
+flowchart TD
+    BRD(["📄 BRD File"])
+
+    subgraph A1["Agent 1 — Document Parser\ningestion/parser.py · NO LLM"]
+        direction LR
+        A1a["Input: Raw file"]
+        A1b["docling AI parser\n(PDF · Word)"]
+        A1c["Fallbacks: python-docx\nbuilt-in file I/O"]
+        A1d["Output: ParsedDocument\n{sections · full_text\ntables · metadata}"]
+        A1a --> A1b --> A1c --> A1d
+    end
+
+    subgraph A2["Agent 2 — Requirements Extractor  (4-pass)\ningestion/extractor.py · Tier: CHEAP"]
+        direction LR
+        A2a["Pass 1: LLM extracts reqs\nper document section"]
+        A2b["Pass 2: LLM deduplicates\n+ cross-references"]
+        A2c["Output: RTM with REQ-IDs\npriority: MUST/SHOULD/COULD\ncomplexity: S/M/L/XL\nscope: IN_SCOPE/PENDING\nacceptance_criteria\nambiguity_flag"]
+        A2a --> A2b --> A2c
+    end
+
+    subgraph A3["Agent 3 — Scope Definer  (embedded in A2)\nTier: FREE · Task: SCOPE_CLASSIFY"]
+        A3a["IN_SCOPE / OUT_SCOPE / PENDING\nResolve ambiguous reqs"]
+    end
+
+    GATE1{{"🚧 Gate 1\nHuman reviews RTM + SOW\n→ approve / edit / reject"}}
+
+    subgraph A4["Agent 4 — SOW Generator\nintelligence/agent4_sow.py · Tier: EXECUTION"]
+        A4a["Objectives · Deliverables\nMilestones · Payment schedule\nRACI matrix · Tech recommendations\nOut-of-scope items\nOutput: JSON + Markdown"]
+    end
+
+    subgraph PARALLEL["Parallel Research Phase  (after Gate 1 approved)"]
+        direction LR
+        subgraph A4B["Agent 4B — Stack Identifier\nTier: CHEAP"]
+            A4Ba["Tech stack per layer\nFrontend·Backend·DB·DevOps\nVersions + justifications\nCost/complexity estimates"]
+        end
+        subgraph A4C["Agent 4C — Research Agent  (5 tracks)\nTier: EXECUTION"]
+            A4Ca["Track 1: CVEs + OWASP\nTrack 2: Framework versions\nTrack 3: Enterprise patterns\nTrack 4: AI patterns (conditional)\nTrack 5: Deployment standards\nOutput: Research Dossier"]
+        end
+        subgraph A4D["Agent 4D — Pattern Matcher\nTier: EXECUTION"]
+            A4Da["Query Pattern Library DB\nMatch patterns to reqs\nMerge Dossier + Patterns\n→ Unified Knowledge Base\nIndex to Semantic Memory"]
+        end
+    end
+
+    GATE2{{"🚧 Gate 2\nHuman reviews Architecture\n→ approve / modify / reject"}}
+
+    subgraph A5["Agent 5 — Lead Architect\nintelligence/agent5_architect.py · Tier: BEST"]
+        A5a["HLD + LLD\nMinimum 8 ADRs\nSystem components\nSecurity design\n(auth · encryption · API security)\nAPI endpoint specifications\nMulti-pass JSON extraction"]
+    end
+
+    subgraph A6["Agent 6 — Planner / WBS\nTier: BEST · Task: PLAN_TASKS"]
+        A6a["3-pass Work Breakdown Structure\nTask queue + coverage matrix\nNetworkX DAG\ndependency resolution"]
+    end
+
+    BRD --> A1 --> A2 --> A3 --> A4
+    A4 --> GATE1
+    GATE1 -->|"Approved"| PARALLEL
+    GATE1 -->|"Rejected"| A2
+    PARALLEL --> A5 --> A6
+    A6 --> GATE2
+    GATE2 -->|"Approved → Execution Layer"| A6
+    GATE2 -->|"Rejected"| A5
+
+    style A1 fill:#0d2137,stroke:#388bfd,color:#e6edf3
+    style A2 fill:#0d2137,stroke:#388bfd,color:#e6edf3
+    style A3 fill:#0d2137,stroke:#388bfd,color:#e6edf3
+    style A4 fill:#0d2137,stroke:#388bfd,color:#e6edf3
+    style PARALLEL fill:#0a1f30,stroke:#388bfd,color:#e6edf3
+    style A4B fill:#0d2137,stroke:#388bfd,color:#e6edf3
+    style A4C fill:#0d2137,stroke:#388bfd,color:#e6edf3
+    style A4D fill:#0d2137,stroke:#388bfd,color:#e6edf3
+    style A5 fill:#0d2137,stroke:#388bfd,color:#e6edf3
+    style A6 fill:#0d2137,stroke:#388bfd,color:#e6edf3
+    style GATE1 fill:#2b2000,stroke:#d29922,color:#f0f6fc
+    style GATE2 fill:#2b2000,stroke:#d29922,color:#f0f6fc
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PANE 4 — EXECUTION LAYER
+════════════════════════════════════════════════════════════ -->
+<div class="pane" id="p4">
+  <div class="flow">
+    <span class="flow-step" onclick="show(3)" style="cursor:pointer;color:#58a6ff">Intelligence</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step here">Execution Agents 7–12</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step" onclick="show(8)" style="cursor:pointer;color:#58a6ff">GitHub + Services</span>
+  </div>
+
+  <div class="sec-header">
+    <div class="sec-title">Layer 2 — Execution (Agents 7–12)</div>
+    <div class="sec-desc">Generates all code. Each agent uses the WorkerAgent backbone: LLM → generate → E2B sandbox → pytest → retry on fail (max 3). Critic Agent is the adversarial gatekeeper.</div>
+  </div>
+
+  <div class="connectors">
+    <span class="conn" onclick="show(6)">→ BEST tier LLM (GENERATE_CODE)</span>
+    <span class="conn" onclick="show(5)">→ reads memory before each call</span>
+    <span class="conn" onclick="show(9)">→ writes contracts to Registry</span>
+    <span class="conn out" onclick="show(8)">↑ E2B sandbox for testing</span>
+    <span class="conn out" onclick="show(8)">↑ GitHub for delivery</span>
+  </div>
+
+  <div class="dbox">
+    <div class="mermaid">
+flowchart TD
+    PLAN(["📋 Approved Plan\n(WBS + Architecture + Tech Stack)"])
+
+    subgraph WA["WorkerAgent Backbone  (worker/worker_agent.py)\nShared by Agents 7 · 8 · 9 · 10"]
+        direction LR
+        W1["1. Receive TaskBrief\n(task_id · req_ids\nacceptance_criteria\ntech stack · deps)"]
+        W2["2. Assemble memory context\n(episodic + semantic\n+ procedural + registry)"]
+        W3["3. Call LLM → GENERATE_CODE\nOutput: JSON {files:[{path, content}]}\nEvery file tagged:\n# @requirement {req_id}"]
+        W4["4. Run in E2B cloud sandbox\nAuto pip install deps\npytest → parse results"]
+        W5["5. Tests passed?\n→ return WorkerResult"]
+        W6["6. Tests failed?\nFeed error + context → LLM\nRetry (max 3 attempts)"]
+        W1 --> W2 --> W3 --> W4 --> W5
+        W4 --> W6 --> W3
+    end
+
+    subgraph A7["Agent 7 — Database Agent\nTier: BEST · Task: GENERATE_CODE"]
+        A7a["SQLAlchemy 2.0 models\nAlembic migrations\nSeed scripts\nTable contracts → Registry"]
+    end
+
+    subgraph A8["Agent 8 — Backend Agent\nTier: BEST · Task: GENERATE_CODE"]
+        A8a["FastAPI routes\nService layers · Repositories\nMiddleware · Authentication\nAPI contracts → Registry"]
+    end
+
+    subgraph A8B["Agent 8B — AI Integration  (conditional)\nexecution/agent8b_ai_integration.py"]
+        A8Ba["Activated by keywords:\nrag · llm · embedding · chatbot · nlp\nGenerates: RAG pipelines\nLangGraph · AutoGen · CrewAI\npgvector + text-embedding-3-small\nAI contracts → Registry"]
+    end
+
+    subgraph A9["Agent 9 — Frontend Agent\nexecution/agent9_frontend.py\nTier: BEST · Task: GENERATE_CODE"]
+        A9a["Next.js 15 App Router\nTypeScript strict mode\nReact Query data fetching\nReads API contracts from Registry\n(knows A8's endpoints exactly)"]
+    end
+
+    subgraph A10["Agent 10 — DevOps Agent\nTier: BEST · Task: GENERATE_TERRAFORM"]
+        A10a["Dockerfile (multi-stage)\ndocker-compose.yml\nGitHub Actions CI/CD\nTerraform IaC\nEnv contracts → Registry"]
+    end
+
+    subgraph A11["Agent 11 — Critic Agent  (adversarial)\ncritic/critic_agent.py\nDefault position: REJECTION"]
+        direction TB
+        C1["Check 1 TRACEABILITY (deterministic)\nEvery file must have @requirement tag\nREQ-IDs must match approved RTM"]
+        C2["Check 2 COVERAGE (deterministic)\nTest files must exist\ndef test_ functions present"]
+        C3["Check 3 QUALITY (LLM · BEST)\nECC code-reviewer checklist"]
+        C4["Check 4 CORRECTNESS (LLM · BEST)\nvs acceptance criteria"]
+        C5["Check 5 SECURITY (LLM · BEST)\nSQL injection · command injection\nhardcoded secrets · missing validation"]
+        CV{{"Verdict"}}
+        C1 --> C2 --> C3 --> C4 --> C5 --> CV
+    end
+
+    subgraph A12["Agent 12 — Delivery Agent\ngithub/github_client.py\nNO LLM — fully deterministic"]
+        A12a["PyGithub: create/update repo\nBatch commit all generated files\nReq traceability in commit msg\nGenerate 10-section Audit PDF\n(reportlab)\nTrigger Agent 13 async"]
+    end
+
+    PLAN --> WA
+    WA --> A7 --> A8 --> A8B --> A9 --> A10 --> A11
+    CV -->|"APPROVED"| A12
+    CV -->|"REJECTED"| A7
+    CV -->|"ESCALATED\n(security critical)"| HUMAN{{"🚧 Gate 3\nHuman Review"}}
+    A12 --> HUMAN
+    HUMAN -->|"Approved"| GH(["GitHub Repo"])
+
+    style WA fill:#2b1a3d,stroke:#8957e5,color:#e6edf3
+    style A7 fill:#1a0d2e,stroke:#bc8cff,color:#e6edf3
+    style A8 fill:#1a0d2e,stroke:#bc8cff,color:#e6edf3
+    style A8B fill:#1a0d2e,stroke:#bc8cff,color:#e6edf3
+    style A9 fill:#1a0d2e,stroke:#bc8cff,color:#e6edf3
+    style A10 fill:#1a0d2e,stroke:#bc8cff,color:#e6edf3
+    style A11 fill:#2b0d0d,stroke:#f85149,color:#e6edf3
+    style A12 fill:#0d2b1a,stroke:#3fb950,color:#e6edf3
+    style HUMAN fill:#2b2000,stroke:#d29922,color:#f0f6fc
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PANE 5 — MEMORY SYSTEM
+════════════════════════════════════════════════════════════ -->
+<div class="pane" id="p5">
+  <div class="flow">
+    <span class="flow-step here">Memory System</span>
+    <span class="flow-arrow">—feeds into—</span>
+    <span class="flow-step" onclick="show(3)" style="cursor:pointer;color:#58a6ff">Intelligence Agents</span>
+    <span class="flow-arrow">+</span>
+    <span class="flow-step" onclick="show(4)" style="cursor:pointer;color:#58a6ff">Execution Agents</span>
+  </div>
+
+  <div class="sec-header">
+    <div class="sec-title">Memory System (backend/core/memory/)</div>
+    <div class="sec-desc">Four tiers assembled before every LLM call via <code>MemoryRetrievalEngine</code>. Token Budget Manager fills context like a knapsack with priority tiers.</div>
+  </div>
+
+  <div class="connectors">
+    <span class="conn" onclick="show(7)">→ Episodic + Semantic stored in pgvector DB</span>
+    <span class="conn" onclick="show(6)">→ assembled context injected into LLM Router calls</span>
+  </div>
+
+  <div class="dbox">
+    <div class="mermaid">
+flowchart LR
+    subgraph ASSEMBLY["Memory Assembly — per LLM call\n(MemoryRetrievalEngine)"]
+        direction TB
+        PRI1["🔴 SACRED priority\nAlways fits · never trimmed"]
+        PRI2["🟡 HIGH priority\nTruncate last if needed"]
+        PRI3["🟢 MEDIUM priority\nFills remaining space"]
+    end
+
+    subgraph WM["Working Memory\nworking_memory.py"]
+        direction TB
+        WM1["In-process · thread-safe\nNOT persisted to disk"]
+        WM2["Content:\n• Current task brief\n  (task_id · title · req_ids)\n• Acceptance criteria\n• Tech stack (compact)\n• Last 20 history events"]
+        WM3["Max: ~4,000 tokens\nAccess: thread lock (sync)"]
+        WM1 --> WM2 --> WM3
+    end
+
+    subgraph PM["Procedural Memory\nprocedural_memory.py"]
+        direction TB
+        PM1["Static constants\nCOMPILE-TIME only\nNever queried · always present"]
+        PM2["10 Universal IRON LAWS:\n① @requirement tag on every file\n② No hardcoded secrets\n③ Explicit error handling\n④ 50-line function limit\n⑤ 400-line file limit\n⑥ No TODOs (Critic rejects)\n⑦ Run in sandbox before complete\n⑧ TDD — test file FIRST\n⑨ No unauthorized dependencies\n⑩ Structured JSON logging"]
+        PM3["Domain rules:\n• SQLAlchemy 2.0 API syntax\n• FastAPI lifespan patterns\n• Next.js 15 App Router\n• React Query for data fetching\n• httpOnly cookies for JWT"]
+        PM1 --> PM2 --> PM3
+    end
+
+    subgraph EM["Episodic Memory\nepisodic_store.py"]
+        direction TB
+        EM1["PostgreSQL + pgvector\nAsync (asyncpg)"]
+        EM2["Stores per completed action:\n• decision_made\n• pattern_used\n• outcome (success/fail)\n• files_created\n• key_interfaces\n• retry_count"]
+        EM3["Retrieval:\nembedding <=> query::vector\nmin_similarity = 0.72\nfilter: outcome = success\ntop 8 results\n\nget_interfaces():\nAgent 9 reads Agent 8's\nAPI contracts without\nreading source files"]
+        EM1 --> EM2 --> EM3
+    end
+
+    subgraph SM["Semantic Memory\nsemantic_store.py"]
+        direction TB
+        SM1["PostgreSQL + pgvector\nAsync (asyncpg)"]
+        SM2["Stores:\n• Security findings (CVEs)\n• Enterprise patterns\n• Anti-patterns / blacklist\nPopulated by:\n• Agent 4D (Research Dossier)\n• Agent 13 (verified builds)"]
+        SM3["Confidence thresholds:\n• General: ≥ 0.70\n• Patterns: ≥ 0.78\n• Security: ≥ 0.80\n• Anti-patterns: ≥ 0.88\nenforcement field:\nhard_reject · soft_reject\nrecommended\nMax: 3–6 results per query"]
+        SM1 --> SM2 --> SM3
+    end
+
+    subgraph TBM["Token Budget Manager\ntoken_budget_manager.py"]
+        direction TB
+        TBM1["tiktoken cl100k_base\nprecise token counting"]
+        TBM2["Per-agent budgets:\nAgent 5 = 40K tokens\nAgent 8 = 20K tokens\nAgent 9 = 18K tokens\nAgent 10 = 14K tokens\nAgent 11 = 22K tokens\nAgent 13 = 16K tokens"]
+        TBM1 --> TBM2
+    end
+
+    PRI1 --- WM & PM
+    PRI2 --- EM & SM
+    PRI3 --- TBM
+
+    WM & PM & EM & SM --> ASSEMBLY
+    ASSEMBLY --> TBM
+
+    AGENT(["🤖 Any Agent\nLLM call"])
+    TBM -->|"assembled context\n(token-budgeted)"| AGENT
+
+    style WM fill:#1a0d2e,stroke:#8957e5,color:#e6edf3
+    style PM fill:#1a0d2e,stroke:#8957e5,color:#e6edf3
+    style EM fill:#1a0d2e,stroke:#8957e5,color:#e6edf3
+    style SM fill:#1a0d2e,stroke:#8957e5,color:#e6edf3
+    style TBM fill:#0d2b1a,stroke:#3fb950,color:#e6edf3
+    style ASSEMBLY fill:#2b2000,stroke:#d29922,color:#e6edf3
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PANE 6 — LLM ROUTER
+════════════════════════════════════════════════════════════ -->
+<div class="pane" id="p6">
+  <div class="flow">
+    <span class="flow-step here">LLM Router</span>
+    <span class="flow-arrow">—used by—</span>
+    <span class="flow-step" onclick="show(3)" style="cursor:pointer;color:#58a6ff">All Intelligence Agents</span>
+    <span class="flow-arrow">+</span>
+    <span class="flow-step" onclick="show(4)" style="cursor:pointer;color:#58a6ff">All Execution Agents</span>
+  </div>
+
+  <div class="sec-header">
+    <div class="sec-title">LLM Router (router/llm_router.py · LiteLLM gateway)</div>
+    <div class="sec-desc">Single gateway — every agent calls this, never any LLM provider directly. Routes by task type → tier → provider with automatic fallback chains and per-project budget enforcement.</div>
+  </div>
+
+  <div class="connectors">
+    <span class="conn out" onclick="show(8)">↑ routes to Anthropic · Gemini · Groq · NVIDIA</span>
+    <span class="conn" onclick="show(7)">→ cost tracked per project in DB</span>
+  </div>
+
+  <div class="dbox">
+    <div class="mermaid">
+flowchart TD
+    AGENT(["🤖 Any Agent\nllm_router.complete_json(task_type, prompt)"])
+
+    subgraph TASK["Task Type → Tier Mapping"]
+        direction LR
+        TF["FREE Tasks:\nRELEVANCE_CHECK\nSCOPE_CLASSIFY\nSUMMARISE\nDOMAIN_CONTEXT"]
+        TC["CHEAP Tasks:\nEXTRACT_REQUIREMENTS\nNORMALISE_TEXT\nFIX_ERROR\nGENERATE_TESTS"]
+        TB["BEST Tasks:\nPLAN_MILESTONES\nPLAN_TASKS\nGENERATE_CODE\nREVIEW_CODE\nSECURITY_REVIEW\nGENERATE_TERRAFORM"]
+    end
+
+    subgraph FREE["FREE Tier — $0.00/1M tokens"]
+        direction TB
+        F1["① nvidia/nemotron-120b\n(1M context window — primary)"]
+        F2["② gemini/gemini-2.5-flash-free"]
+        F3["③ groq/llama-3.3-70b-versatile"]
+        F4["④ groq/llama-3.1-8b-instant"]
+        F1 -->|fail| F2 -->|fail| F3 -->|fail| F4
+    end
+
+    subgraph CHEAP["CHEAP Tier — $0.15–$0.80/1M tokens"]
+        direction TB
+        C1["① nvidia/nemotron-120b"]
+        C2["② gemini/gemini-2.5-flash-paid"]
+        C3["③ anthropic/claude-haiku-4-5"]
+        C4["④ groq fallbacks"]
+        C1 -->|fail| C2 -->|fail| C3 -->|fail| C4
+    end
+
+    subgraph BEST["BEST Tier — $1.25–$3.00/1M tokens"]
+        direction TB
+        B1["① anthropic/claude-sonnet-4-20250514"]
+        B2["② gemini/gemini-2.5-pro"]
+        B3["③ anthropic/claude-haiku-4-5"]
+        B4["④ gemini/gemini-2.5-flash-paid"]
+        B5["⑤ groq fallbacks"]
+        B1 -->|fail| B2 -->|fail| B3 -->|fail| B4 -->|fail| B5
+    end
+
+    subgraph BUDGET["Budget Enforcement (Cost Tracker)"]
+        direction TB
+        BL["Per-project limit: $10 default\n(configurable PROJECT_BUDGET_LIMIT)"]
+        B80["At 80% spent:\nBEST tasks → auto-downgrade → CHEAP"]
+        B100["At 100% spent:\nAll tasks → force → FREE"]
+        BP["Persisted:\npipeline_state/costs/{project_id}.jsonl\n(append-only JSONL per call)"]
+        BL --> B80 --> B100 --> BP
+    end
+
+    subgraph OBS["Observability"]
+        LS["LangSmith tracing\n(if LANGSMITH_API_KEY set)\nEvery call logged with\nlatency · tokens · cost · model"]
+    end
+
+    AGENT --> TASK
+    TF --> FREE
+    TC --> CHEAP
+    TB --> BEST
+    BEST & CHEAP & FREE --> BUDGET
+    AGENT <--> OBS
+
+    style FREE fill:#0d2b1a,stroke:#3fb950,color:#e6edf3
+    style CHEAP fill:#2b2000,stroke:#d29922,color:#e6edf3
+    style BEST fill:#2b0d0d,stroke:#f85149,color:#e6edf3
+    style BUDGET fill:#161b22,stroke:#484f58,color:#e6edf3
+    style OBS fill:#161b22,stroke:#484f58,color:#e6edf3
+    style TASK fill:#0a1628,stroke:#388bfd,color:#e6edf3
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:#3fb950"></div>FREE — $0 always available</div>
+    <div class="leg"><div class="leg-dot" style="background:#d29922"></div>CHEAP — lightweight tasks</div>
+    <div class="leg"><div class="leg-dot" style="background:#f85149"></div>BEST — code gen, review, architecture</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PANE 7 — DATABASE
+════════════════════════════════════════════════════════════ -->
+<div class="pane" id="p7">
+  <div class="flow">
+    <span class="flow-step here">Database</span>
+    <span class="flow-arrow">—stores data for—</span>
+    <span class="flow-step" onclick="show(2)" style="cursor:pointer;color:#58a6ff">Pipeline FSM</span>
+    <span class="flow-arrow">+</span>
+    <span class="flow-step" onclick="show(5)" style="cursor:pointer;color:#58a6ff">Memory System</span>
+    <span class="flow-arrow">+</span>
+    <span class="flow-step" onclick="show(6)" style="cursor:pointer;color:#58a6ff">Cost Tracker</span>
+  </div>
+
+  <div class="sec-header">
+    <div class="sec-title">Database — PostgreSQL + pgvector (Neon.tech serverless)</div>
+    <div class="sec-desc">4 relational tables via SQLAlchemy 2.0 + 2 vector tables via asyncpg. pgvector enables cosine similarity search for episodic and semantic memory retrieval.</div>
+  </div>
+
+  <div class="connectors">
+    <span class="conn out" onclick="show(8)">↑ hosted on Neon.tech serverless PostgreSQL</span>
+    <span class="conn" onclick="show(5)">→ episodic + semantic memory reads/writes</span>
+  </div>
+
+  <div class="dbox">
+    <div class="mermaid">
+erDiagram
+    projects {
+        uuid project_id PK
+        string name
+        string status
+        string filename
+        string github_url
+        int total_reqs
+        int in_scope_reqs
+        float total_cost
+        json rtm_json
+        string domain_ctx
+        timestamp created_at
+    }
+
+    requirements {
+        string req_id PK
+        uuid project_id FK
+        text original_text
+        text normalised
+        string priority
+        string scope
+        string complexity
+        json criteria_json
+        string status
+        string source_section
+        bool ambiguity_flag
+    }
+
+    build_jobs {
+        uuid job_id PK
+        uuid project_id FK
+        string task_id
+        json req_ids_json
+        string status
+        int attempts
+        int tests_passed
+        int tests_failed
+        string critic_verdict
+        text error_log
+        float cost_usd
+        string model_used
+    }
+
+    generated_files {
+        int id PK
+        uuid project_id FK
+        uuid job_id FK
+        string file_path
+        text content
+        json req_ids_json
+    }
+
+    episodic_memory {
+        uuid id PK
+        uuid project_id FK
+        string task_id
+        string agent
+        string domain
+        string title
+        text summary_text
+        vector embedding
+        text decision_made
+        string pattern_used
+        string outcome
+        json files_created
+        json key_interfaces
+        int retry_count
+    }
+
+    semantic_memory {
+        uuid id PK
+        text content
+        string domain
+        string knowledge_type
+        string source
+        float confidence
+        string enforcement
+        uuid project_id FK
+        vector embedding
+        bool deprecated
+        string content_hash
+    }
+
+    projects ||--o{ requirements : "has"
+    projects ||--o{ build_jobs : "has"
+    projects ||--o{ generated_files : "has"
+    projects ||--o{ episodic_memory : "has"
+    build_jobs ||--o{ generated_files : "produces"
+    </div>
+  </div>
+
+  <div class="dbox" style="margin-top:20px">
+    <div class="mermaid">
+flowchart LR
+    subgraph POOL["Connection Pool  (SQLAlchemy QueuePool)"]
+        P1["pool_size = 5\nmax_overflow = 10\npool_recycle = 1800s\npool_pre_ping = true"]
+    end
+    subgraph RETRY["Retry Logic  (tenacity)"]
+        R1["Max 5 retries\nOperationalError trigger\nExponential backoff\n(2s · 4s · 8s · 16s · 32s)"]
+    end
+    subgraph VEC["pgvector Operations"]
+        V1["Cosine similarity:\nembedding <=> query::vector\nEpisodic: min_sim = 0.72\nSemantic: min_sim = 0.70–0.88"]
+    end
+    APP["FastAPI App"] --> POOL --> RETRY --> DB[("Neon.tech\nPostgreSQL\n+ pgvector")]
+    DB --> VEC --> MEM["Memory Retrieval\nEngine"]
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PANE 8 — EXTERNAL SERVICES
+════════════════════════════════════════════════════════════ -->
+<div class="pane" id="p8">
+  <div class="flow">
+    <span class="flow-step here">External Services</span>
+    <span class="flow-arrow">—consumed by—</span>
+    <span class="flow-step" onclick="show(6)" style="cursor:pointer;color:#58a6ff">LLM Router</span>
+    <span class="flow-arrow">+</span>
+    <span class="flow-step" onclick="show(4)" style="cursor:pointer;color:#58a6ff">Execution Layer</span>
+    <span class="flow-arrow">+</span>
+    <span class="flow-step" onclick="show(7)" style="cursor:pointer;color:#58a6ff">Database</span>
+  </div>
+
+  <div class="sec-header">
+    <div class="sec-title">External Services & Integrations</div>
+    <div class="sec-desc">All credentials live in <code>.env</code>. LLM providers called via LiteLLM unified interface. E2B and GitHub are called directly from execution agents.</div>
+  </div>
+
+  <div class="dbox">
+    <div class="mermaid">
+flowchart TD
+    AAKAAR(["⚡ Aakaar Backend"])
+
+    subgraph LLM_PROVIDERS["LLM Providers  (via LiteLLM)"]
+        direction LR
+        ANT["Anthropic\nclaude-sonnet-4\nclaude-haiku-4-5\nKey: ANTHROPIC_API_KEY\nTier: BEST + CHEAP"]
+        GEM["Google Gemini\ngemini-2.5-pro\ngemini-2.5-flash\nKey: GEMINI_API_KEY\nTier: FREE + CHEAP + BEST"]
+        GRQ["Groq\nllama-3.3-70b\nllama-3.1-8b\nKey: GROQ_API_KEY\nTier: FREE fallback"]
+        NV["NVIDIA NIM\nnemotron-120b\n1M context window\nKey: NVIDIA_API_KEY\nTier: FREE primary"]
+    end
+
+    subgraph INFRA_SVC["Infrastructure Services"]
+        direction LR
+        NEON["Neon.tech\nServerless PostgreSQL\n+ pgvector extension\nKey: POSTGRES_URL\nUsed by: Memory + Pipeline state"]
+        E2B["E2B Cloud Sandbox\ne2b.dev\nKey: E2B_API_KEY\nUsed by: WorkerAgent\nAuto pip install\nFallback: Docker → local"]
+        GH["GitHub\nPyGithub library\nKey: GITHUB_TOKEN\nOrg: GITHUB_ORG\nUsed by: Agent 12 (Delivery)\nBatch tree commit"]
+    end
+
+    subgraph OBSERVABILITY["Observability  (optional)"]
+        LS["LangSmith\nsmith.langchain.com\nKey: LANGSMITH_API_KEY\nTraces every LLM call:\nlatency · tokens · cost · model"]
+    end
+
+    subgraph DOC_PARSING["Document Parsing"]
+        DC["docling\n(pip package)\nAI-powered PDF + Word parser\nFallback: python-docx\nUsed by: Agent 1"]
+    end
+
+    subgraph PDF_GEN["PDF Generation"]
+        RL["reportlab\n(pip package)\n10-section Audit Trail PDF\nUsed by: Agent 12"]
+    end
+
+    AAKAAR -->|"GENERATE_CODE\nREVIEW_CODE\nSECURITY_REVIEW"| ANT
+    AAKAAR -->|"PLAN_TASKS\nGENERATE_CODE\nFREE/CHEAP calls"| GEM
+    AAKAAR -->|"FREE fallback\nall task types"| GRQ
+    AAKAAR -->|"FREE primary\n1M ctx"| NV
+    AAKAAR -->|"pipeline state\nmemory vectors"| NEON
+    AAKAAR -->|"run generated code\nrun pytest"| E2B
+    AAKAAR -->|"push all files\ncreate repo"| GH
+    AAKAAR -->|"trace all calls"| LS
+    AAKAAR -->|"parse BRD"| DC
+    AAKAAR -->|"generate audit PDF"| RL
+
+    style ANT fill:#2b0d0d,stroke:#f85149,color:#e6edf3
+    style GEM fill:#0d2b1a,stroke:#3fb950,color:#e6edf3
+    style GRQ fill:#0d2137,stroke:#388bfd,color:#e6edf3
+    style NV fill:#0d2137,stroke:#388bfd,color:#e6edf3
+    style NEON fill:#1a0d2e,stroke:#bc8cff,color:#e6edf3
+    style E2B fill:#1a0d2e,stroke:#bc8cff,color:#e6edf3
+    style GH fill:#161b22,stroke:#484f58,color:#e6edf3
+    style LS fill:#161b22,stroke:#484f58,color:#e6edf3
+    style DOC_PARSING fill:#161b22,stroke:#484f58,color:#e6edf3
+    style PDF_GEN fill:#161b22,stroke:#484f58,color:#e6edf3
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PANE 9 — REGISTRY & SECRETS VAULT
+════════════════════════════════════════════════════════════ -->
+<div class="pane" id="p9">
+  <div class="flow">
+    <span class="flow-step here">Registry + Secrets Vault</span>
+    <span class="flow-arrow">—written by—</span>
+    <span class="flow-step" onclick="show(4)" style="cursor:pointer;color:#58a6ff">Execution Agents</span>
+    <span class="flow-arrow">—read by—</span>
+    <span class="flow-step" onclick="show(5)" style="cursor:pointer;color:#58a6ff">Memory System</span>
+  </div>
+
+  <div class="sec-header">
+    <div class="sec-title">Registry + Secrets Vault</div>
+    <div class="sec-desc">Registry is the inter-agent contract bus — ensures Agent 9 knows exactly what API Agent 8 built. Secrets Vault stores credentials injected into the generated application.</div>
+  </div>
+
+  <div class="dbox">
+    <div class="mermaid">
+flowchart LR
+
+    subgraph REG["Registry  (backend/registry/registry.py)\nPersisted to: .artifacts/registry/"]
+        direction TB
+
+        subgraph CTYPES["5 Contract Types"]
+            direction TB
+            CT1["api\nendpoint · method · path\nauth_required · auth_type · req_ids\nWritten by: Agent 8\nRead by: Agent 9 (Frontend)\n→ knows exact API endpoints"]
+            CT2["database\nmodel_name · table_name\nfields list · req_ids\nWritten by: Agent 7\nRead by: Agent 8 (Backend)"]
+            CT3["ui\ncomponent_name · component_type\nfile_path · req_ids\nWritten by: Agent 9\nRead by: Agent 10 (DevOps)"]
+            CT4["env\nvar_name · var_type\nrequired · secret flag\nWritten by: all agents\nRead by: Critic (check env vars exist)"]
+            CT5["ai\nmodel_name · provider\npurpose · req_ids\nWritten by: Agent 8B\nRead by: Agent 9 (AI components)"]
+        end
+
+        QUERY["Queried per task:\nby domain + req_ids\nInjected as Layer 4 of\nMemory context assembly"]
+    end
+
+    subgraph VAULT["Secrets Vault  (backend/core/secrets_vault.py)\nAPP_* prefix env vars"]
+        direction TB
+        SV1["Database credentials:\nAPP_DB_HOST · APP_DB_PORT\nAPP_DB_NAME · APP_DB_USER\nAPP_DB_PASSWORD · APP_DB_SSL\nAPP_DATABASE_URL"]
+        SV2["Auth tokens:\nAPP_JWT_SECRET\nAPP_SESSION_SECRET\nAPP_JWT_EXPIRY"]
+        SV3["Third-party APIs:\nAPP_OPENAI_KEY · APP_ANTHROPIC_KEY\nAPP_STRIPE_SK · APP_STRIPE_PK\nAPP_SENDGRID_KEY · APP_TWILIO_SID\nAPP_AWS_KEY · APP_AWS_SECRET\nAPP_AWS_S3_BUCKET · APP_AWS_REGION\nAPP_REDIS_URL · APP_SMTP_HOST"]
+        SV4["Vector DB:\nAPP_PINECONE_KEY · APP_PINECONE_INDEX\nAPP_QDRANT_URL · APP_USE_PGVECTOR"]
+        SV5["Embedding:\nAPP_EMBED_PROVIDER\nAPP_EMBED_MODEL\n(default: openai/text-embedding-3-small)"]
+        SV6["⚠️ Gate 2 hard-block:\nMissing required secrets\nprevent architecture approval"]
+    end
+
+    A7["Agent 7 DB"] -->|"writes table contracts"| CT2
+    A8["Agent 8 Backend"] -->|"writes API contracts"| CT1
+    A8B["Agent 8B AI"] -->|"writes AI contracts"| CT5
+    A9["Agent 9 Frontend"] -->|"reads api contracts\nwrites ui contracts"| CT1 & CT3
+    A10["Agent 10 DevOps"] -->|"writes env contracts"| CT4
+
+    VAULT -->|"injected into generated\n.env files by all agents"| A7 & A8 & A9 & A10
+
+    style REG fill:#1a0d2e,stroke:#bc8cff,color:#e6edf3
+    style VAULT fill:#2b0d0d,stroke:#f85149,color:#e6edf3
+    style CTYPES fill:#2b1a3d,stroke:#8957e5,color:#e6edf3
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ SCRIPT ════════════════ -->
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      darkMode: true,
+      background: '#161b22',
+      primaryColor: '#1f6feb',
+      primaryTextColor: '#e6edf3',
+      primaryBorderColor: '#388bfd',
+      lineColor: '#8b949e',
+      secondaryColor: '#21262d',
+      tertiaryColor: '#30363d',
+      fontSize: '12.5px',
+      fontFamily: 'Segoe UI, system-ui, sans-serif'
+    },
+    flowchart: { htmlLabels: true, curve: 'basis', nodeSpacing: 35, rankSpacing: 55 },
+    stateDiagram: { useMaxWidth: false }
+  });
+
+  const TABS = document.querySelectorAll('.tab');
+  const PANES = document.querySelectorAll('.pane');
+
+  function show(i) {
+    TABS.forEach((t,j) => t.classList.toggle('active', i===j));
+    PANES.forEach((p,j) => p.classList.toggle('active', i===j));
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+</script>
+</body>
+</html>

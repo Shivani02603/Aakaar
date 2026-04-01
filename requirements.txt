@@ -1,0 +1,45 @@
+# Core
+fastapi>=0.111.0
+uvicorn>=0.30.0
+python-dotenv>=1.0.0
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+
+# LLM Gateway
+litellm>=1.30.0
+
+# Resilience
+tenacity>=8.2.0
+
+# Database
+sqlalchemy>=2.0.0
+psycopg2-binary>=2.9.9
+langgraph>=0.2.0
+langgraph-checkpoint-postgres>=1.0.0
+
+# Document parsing
+docling>=2.0.0
+
+# Sandbox execution
+e2b-code-interpreter>=0.0.10
+
+# GitHub integration
+PyGithub>=2.3.0
+
+# PDF generation (audit trail)
+reportlab>=4.2.0
+
+# Testing
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+pytest-mock>=3.14.0
+
+# Utilities
+python-multipart>=0.0.9
+aiofiles>=23.0.0
+requests>=2.31.0
+python-docx>=1.1.0
+
+# LLM providers (optional — install what you need)
+groq>=0.9.0
+tiktoken>=0.7.0
